@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Collection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #222;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            font-weight: 300;
+            letter-spacing: 3px;
+            color: #f0f0f0;
+        }
+
+        .add-section {
+            background: #050505;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .quick-add {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #666;
+            background: #111;
+        }
+
+        select {
+            padding: 12px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #666;
+            background: #111;
+        }
+
+        .drop-zone {
+            width: 150px;
+            height: 150px;
+            border: 2px dashed #333;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #050505;
+        }
+
+        .drop-zone:hover {
+            border-color: #555;
+            background: #0f0f0f;
+        }
+
+        .drop-zone.drag-over {
+            border-color: #888;
+            background: #1a1a1a;
+        }
+
+        .drop-zone-text {
+            color: #555;
+            font-size: 12px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .drop-icon {
+            font-size: 30px;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            background: #f0f0f0;
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #fff;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #888;
+            border: 1px solid #333;
+        }
+
+        .btn-secondary:hover {
+            border-color: #666;
+            color: #fff;
+            background: #0a0a0a;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .grid-size-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .grid-size-control label {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .grid-size-control input[type="number"] {
+            width: 50px;
+            padding: 5px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            color: #fff;
+            text-align: center;
+        }
+
+        .category-section {
+            margin-bottom: 50px;
+            background: #050505;
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid #1a1a1a;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        }
+
+        .category-header {
+            font-size: 1.3em;
+            font-weight: 400;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ccc;
+        }
+
+        .item-count {
+            font-size: 13px;
+            color: #555;
+        }
+
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            min-height: 50px;
+        }
+
+        .media-grid.grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .media-item {
+            aspect-ratio: 1;
+            background: #0a0a0a;
+            border: 1px solid #222;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: move;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .media-item:hover {
+            border-color: #444;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+        }
+
+        .media-item.dragging {
+            opacity: 0.5;
+        }
+
+        .media-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .media-title {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 8px;
+            font-size: 11px;
+            color: #fff;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            border: 1px solid #444;
+            border-radius: 4px;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.2s ease;
+            font-size: 18px;
+            line-height: 24px;
+            text-align: center;
+        }
+
+        .media-item:hover .delete-btn {
+            opacity: 1;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 0, 0, 0.8);
+            border-color: #ff0000;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            color: #333;
+            text-align: center;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .preview-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .export-canvas {
+            display: none;
+        }
+
+        .export-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .export-modal-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 12px;
+        }
+
+        .export-preview {
+            width: 100%;
+            border: 1px solid #333;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .close-modal {
+            float: right;
+            font-size: 28px;
+            color: #666;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .close-modal:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>MEDIA COLLECTION</h1>
+        </header>
+
+        <div class="add-section">
+            <div class="quick-add">
+                <input type="text" id="itemTitle" placeholder="Enter title...">
+                <select id="mediaType">
+                    <option value="game">Game</option>
+                    <option value="vn">Visual Novel</option>
+                    <option value="album">Album</option>
+                    <option value="movie">Movie</option>
+                    <option value="book">Book</option>
+                    <option value="manga">Manga</option>
+                    <option value="anime">Anime</option>
+                    <option value="show">TV Show</option>
+                    <option value="youtuber">YouTuber</option>
+                    <option value="podcast">Podcast</option>
+                    <option value="artist">Artist</option>
+                    <option value="website">Website</option>
+                </select>
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-icon">📁</div>
+                    <div class="drop-zone-text">Drop image or click</div>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+                <button class="btn" onclick="addItem()">Add</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-secondary" onclick="exportAsImage()">Export as Image</button>
+            <button class="btn btn-secondary" onclick="exportData()">Export JSON</button>
+            <label for="importFile" class="btn btn-secondary" style="cursor: pointer;">Import</label>
+            <input type="file" id="importFile" accept=".json" onchange="importData(event)" style="display: none;">
+            <button class="btn btn-secondary" onclick="clearAll()">Clear All</button>
+            <div class="grid-size-control">
+                <label>Grid Size:</label>
+                <select id="gridSize" onchange="updateGridSize()">
+                    <option value="3">3x3</option>
+                    <option value="4">4x4</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>GAMES</span>
+                <span class="item-count" id="gameCount">0 items</span>
+            </div>
+            <div class="media-grid" id="gameGrid" data-category="game"></div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>VISUAL NOVELS</span>
+                <span class="item-count" id="vnCount">0 items</span>
+            </div>
+            <div class="media-grid" id="vnGrid" data-category="vn"></div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>BOOKS</span>
+                <span class="item-count" id="bookCount">0 items</span>
+            </div>
+            <div class="media-grid" id="bookGrid" data-category="book"></div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>MANGA</span>
+                <span class="item-count" id="mangaCount">0 items</span>
+            </div>
+            <div class="media-grid" id="mangaGrid" data-category="manga"></div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>ANIME</span>
+                <span class="item-count" id="animeCount">0 items</span>
+            </div>
+            <div class="media-grid" id="animeGrid" data-category="anime"></div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>TV SHOWS</span>
+                <span class="item-count" id="showCount">0 items</span>
+            </div>
+            <div class="media-grid" id="showGrid" data-category="show"></div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>MOVIES</span>
+                <span class="item-count" id="movieCount">0 items</span>
+            </div>
+            <div class="media-grid" id="movieGrid" data-category="movie"></div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>ALBUMS</span>
+                <span class="item-count" id="albumCount">0 items</span>
+            </div>
+            <div class="media-grid" id="albumGrid" data-category="album"></div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>YOUTUBERS</span>
+                <span class="item-count" id="youtuberCount">0 items</span>
+            </div>
+            <div class="media-grid" id="youtuberGrid" data-category="youtuber"></div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>PODCASTS</span>
+                <span class="item-count" id="podcastCount">0 items</span>
+            </div>
+            <div class="media-grid" id="podcastGrid" data-category="podcast"></div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>ARTISTS</span>
+                <span class="item-count" id="artistCount">0 items</span>
+            </div>
+            <div class="media-grid" id="artistGrid" data-category="artist"></div>
+        </div>
+
+        <div class="category-section">
+            <div class="category-header">
+                <span>WEBSITES</span>
+                <span class="item-count" id="websiteCount">0 items</span>
+            </div>
+            <div class="media-grid" id="websiteGrid" data-category="website"></div>
+        </div>
+    </div>
+
+    <canvas class="export-canvas" id="exportCanvas"></canvas>
+
+    <div class="export-modal" id="exportModal">
+        <div class="export-modal-content">
+            <button class="close-modal" onclick="closeExportModal()">&times;</button>
+            <h2 style="margin-bottom: 20px;">Export Preview</h2>
+            <img class="export-preview" id="exportPreview">
+            <button class="btn" onclick="downloadImage()">Download Image</button>
+        </div>
+    </div>
+
+    <script>
+        let mediaCollection = {
+            game: [],
+            vn: [],
+            album: [],
+            movie: []
+        };
+        let currentImage = null;
+        let draggedItem = null;
+        let exportImageData = null;
+
+        // Load data on page load
+        window.addEventListener('load', () => {
+            loadData();
+            displayAll();
+            setupDragAndDrop();
+            updateGridSize();
+        });
+
+        function loadData() {
+            const saved = localStorage.getItem('mediaCollection');
+            if (saved) {
+                mediaCollection = JSON.parse(saved);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('mediaCollection', JSON.stringify(mediaCollection));
+        }
+
+        function updateGridSize() {
+            const size = document.getElementById('gridSize').value;
+            document.querySelectorAll('.media-grid').forEach(grid => {
+                grid.className = size === '4' ? 'media-grid grid-4' : 'media-grid';
+            });
+        }
+
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+
+            dropZone.addEventListener('click', () => fileInput.click());
+            
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('drag-over');
+            });
+
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('drag-over');
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('drag-over');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0 && files[0].type.startsWith('image/')) {
+                    handleImageFile(files[0]);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleImageFile(e.target.files[0]);
+                }
+            });
+
+            document.addEventListener('dragover', (e) => e.preventDefault());
+            document.addEventListener('drop', (e) => e.preventDefault());
+        }
+
+        function handleImageFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentImage = e.target.result;
+                const dropZone = document.getElementById('dropZone');
+                dropZone.innerHTML = `<img src="${currentImage}" class="preview-image">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addItem() {
+            const title = document.getElementById('itemTitle').value.trim();
+            const type = document.getElementById('mediaType').value;
+            
+            if (!title) {
+                alert('Please enter a title');
+                return;
+            }
+
+            const item = {
+                id: Date.now(),
+                title: title,
+                image: currentImage || null
+            };
+
+            mediaCollection[type].push(item);
+            saveData();
+            displayCategory(type);
+            updateCounts();
+            
+            document.getElementById('itemTitle').value = '';
+            currentImage = null;
+            document.getElementById('dropZone').innerHTML = `
+                <div class="drop-icon">📁</div>
+                <div class="drop-zone-text">Drop image or click</div>
+            `;
+        }
+
+        function displayCategory(category) {
+            const grid = document.getElementById(`${category}Grid`);
+            const items = mediaCollection[category];
+            
+            if (items.length === 0) {
+                grid.innerHTML = '<div class="empty-state">Drop items here</div>';
+            } else {
+                grid.innerHTML = items.map((item, index) => `
+                    <div class="media-item" draggable="true" data-id="${item.id}" data-category="${category}" data-index="${index}">
+                        <button class="delete-btn" onclick="deleteItem('${category}', ${item.id})">&times;</button>
+                        ${item.image ? 
+                            `<img src="${item.image}" alt="${item.title}" class="media-image">` : 
+                            `<div class="media-image" style="display: flex; align-items: center; justify-content: center; background: #000; font-size: 48px;">📀</div>`
+                        }
+                        <div class="media-title">${item.title}</div>
+                    </div>
+                `).join('');
+            }
+
+            grid.querySelectorAll('.media-item').forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+
+            grid.addEventListener('dragover', handleDragOver);
+            grid.addEventListener('drop', handleDrop);
+        }
+
+        function handleDragStart(e) {
+            draggedItem = {
+                id: parseInt(e.target.dataset.id),
+                category: e.target.dataset.category,
+                index: parseInt(e.target.dataset.index)
+            };
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            
+            const grid = e.currentTarget;
+            const afterElement = getDragAfterElement(grid, e.clientX, e.clientY);
+            const dragging = document.querySelector('.dragging');
+            
+            if (dragging && grid.dataset.category) {
+                if (afterElement == null) {
+                    grid.appendChild(dragging);
+                } else {
+                    grid.insertBefore(dragging, afterElement);
+                }
+            }
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            
+            const grid = e.currentTarget;
+            const targetCategory = grid.dataset.category;
+            
+            if (!draggedItem || !targetCategory) return;
+            
+            const sourceArray = mediaCollection[draggedItem.category];
+            const item = sourceArray.find(i => i.id === draggedItem.id);
+            
+            if (!item) return;
+            
+            mediaCollection[draggedItem.category] = sourceArray.filter(i => i.id !== draggedItem.id);
+            
+            const targetArray = mediaCollection[targetCategory];
+            const afterElement = getDragAfterElement(grid, e.clientX, e.clientY);
+            
+            if (afterElement) {
+                const afterId = parseInt(afterElement.dataset.id);
+                const afterIndex = targetArray.findIndex(i => i.id === afterId);
+                targetArray.splice(afterIndex, 0, item);
+            } else {
+                targetArray.push(item);
+            }
+            
+            saveData();
+            displayAll();
+            updateCounts();
+        }
+
+        function getDragAfterElement(container, x, y) {
+            const draggableElements = [...container.querySelectorAll('.media-item:not(.dragging)')];
+            
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        function deleteItem(category, id) {
+            if (confirm('Delete this item?')) {
+                mediaCollection[category] = mediaCollection[category].filter(item => item.id !== id);
+                saveData();
+                displayCategory(category);
+                updateCounts();
+            }
+        }
+
+        function displayAll() {
+            displayCategory('game');
+            displayCategory('vn');
+            displayCategory('album');
+            displayCategory('movie');
+            updateCounts();
+        }
+
+        function updateCounts() {
+            document.getElementById('gameCount').textContent = `${mediaCollection.game.length} items`;
+            document.getElementById('vnCount').textContent = `${mediaCollection.vn.length} items`;
+            document.getElementById('albumCount').textContent = `${mediaCollection.album.length} items`;
+            document.getElementById('movieCount').textContent = `${mediaCollection.movie.length} items`;
+        }
+
+        function exportAsImage() {
+            const canvas = document.getElementById('exportCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            const gridSize = parseInt(document.getElementById('gridSize').value);
+            const cellSize = 300;
+            const padding = 20;
+            const headerHeight = 60;
+            
+            // Collect all items with images
+            const allItems = [];
+            const categories = ['game', 'vn', 'album', 'movie'];
+            const categoryLabels = {
+                game: 'GAMES',
+                vn: 'VISUAL NOVELS',
+                album: 'ALBUMS',
+                movie: 'MOVIES'
+            };
+            
+            categories.forEach(cat => {
+                if (mediaCollection[cat].length > 0) {
+                    allItems.push({ type: 'header', label: categoryLabels[cat] });
+                    mediaCollection[cat].forEach(item => {
+                        if (item.image) {
+                            allItems.push({ ...item, category: cat });
+                        }
+                    });
+                }
+            });
+            
+            if (allItems.length === 0) {
+                alert('No items with images to export');
+                return;
+            }
+            
+            // Calculate canvas size
+            const rows = Math.ceil(allItems.filter(i => i.type !== 'header').length / gridSize);
+            canvas.width = (cellSize * gridSize) + (padding * (gridSize + 1));
+            canvas.height = (cellSize * rows) + (padding * (rows + 1)) + (headerHeight * categories.filter(c => mediaCollection[c].length > 0).length);
+            
+            // Black background
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            let currentY = padding;
+            let currentX = padding;
+            let itemsInRow = 0;
+            
+            const loadImages = allItems.map(item => {
+                if (item.type === 'header') return Promise.resolve(null);
+                if (!item.image) return Promise.resolve(null);
+                
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => resolve({ img, item });
+                    img.onerror = () => resolve(null);
+                    img.src = item.image;
+                });
+            });
+            
+            Promise.all(loadImages).then(images => {
+                let currentCategory = null;
+                
+                images.forEach((data, index) => {
+                    const item = allItems[index];
+                    
+                    if (item.type === 'header') {
+                        // Draw category header
+                        if (itemsInRow > 0) {
+                            currentY += cellSize + padding;
+                            currentX = padding;
+                            itemsInRow = 0;
+                        }
+                        
+                        ctx.fillStyle = '#000';
+                        ctx.fillRect(0, currentY, canvas.width, headerHeight);
+                        
+                        ctx.fillStyle = '#888';
+                        ctx.font = '20px -apple-system, sans-serif';
+                        ctx.fillText(item.label, padding, currentY + 35);
+                        
+                        currentY += headerHeight + padding;
+                        currentX = padding;
+                        itemsInRow = 0;
+                    } else if (data && data.img) {
+                        // Draw image
+                        ctx.save();
+                        ctx.fillStyle = '#000';
+                        ctx.fillRect(currentX, currentY, cellSize, cellSize);
+                        
+                        // Draw image
+                        ctx.drawImage(data.img, currentX, currentY, cellSize, cellSize);
+                        
+                        // Draw title overlay
+                        const gradient = ctx.createLinearGradient(0, currentY + cellSize - 60, 0, currentY + cellSize);
+                        gradient.addColorStop(0, 'rgba(0,0,0,0)');
+                        gradient.addColorStop(1, 'rgba(0,0,0,0.9)');
+                        ctx.fillStyle = gradient;
+                        ctx.fillRect(currentX, currentY + cellSize - 60, cellSize, 60);
+                        
+                        ctx.fillStyle = '#fff';
+                        ctx.font = '14px -apple-system, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(data.item.title, currentX + cellSize/2, currentY + cellSize - 15, cellSize - 20);
+                        ctx.restore();
+                        
+                        currentX += cellSize + padding;
+                        itemsInRow++;
+                        
+                        if (itemsInRow >= gridSize) {
+                            currentY += cellSize + padding;
+                            currentX = padding;
+                            itemsInRow = 0;
+                        }
+                    }
+                });
+                
+                // Show preview
+                canvas.toBlob(blob => {
+                    exportImageData = URL.createObjectURL(blob);
+                    document.getElementById('exportPreview').src = exportImageData;
+                    document.getElementById('exportModal').style.display = 'block';
+                });
+            });
+        }
+
+        function closeExportModal() {
+            document.getElementById('exportModal').style.display = 'none';
+        }
+
+        function downloadImage() {
+            const link = document.createElement('a');
+            link.download = `media-collection-${new Date().toISOString().split('T')[0]}.png`;
+            link.href = exportImageData;
+            link.click();
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(mediaCollection, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `media-collection-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    mediaCollection = imported;
+                    saveData();
+                    displayAll();
+                    alert('Collection imported successfully!');
+                } catch (err) {
+                    alert('Error importing file: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function clearAll() {
+            if (confirm('Clear entire collection? This cannot be undone!')) {
+                mediaCollection = {
+                    game: [],
+                    vn: [],
+                    album: [],
+                    movie: []
+                };
+                saveData();
+                displayAll();
+            }
+        }
+    </script>
+</body>
+</html>
